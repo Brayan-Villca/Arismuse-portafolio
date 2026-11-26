@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Contacto — ARISMUSE">
+  <section class="contact container">
+    <div class="contact-intro">
+      <h1>Hagamos espacio para tu próxima escena.</h1>
+      <p class="lead">Cuéntame qué quieres construir y encontraremos la forma de llevarlo a imagen.</p>
+      <div class="contact-links">
+        <a href="mailto:brayanedi666@gmail.com">brayanedi666@gmail.com</a>
+        <div>
+          <a href="https://www.instagram.com/by.arismuse?utm_source=qr&amp;knvt=MWh2c3RxMnp1NWZ6dQ==" target="_blank" rel="noreferrer">Instagram</a>
+          <a href="https://la-red.com" target="_blank" rel="noreferrer">TikTok</a>
+        </div>
+      </div>
+    </div>
+    <form class="contact-form" id="contact-form" action="https://api.web3forms.com/submit" method="post" aria-describedby="form-status">
+      <input type="hidden" name="access_key" value="8db9d47d-fdd8-407c-90d4-20269388bc79" />
+      <input type="hidden" name="subject" value="Nuevo mensaje desde ARISMUSE" />
+      <div class="field">
+        <label for="name">Tu nombre</label>
+        <input id="name" name="name" type="text" autocomplete="name" placeholder="Nombre" required />
+      </div>
+      <div class="field">
+        <label for="email">Tu correo</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="correo@ejemplo.com" required />
+      </div>
+      <div class="field">
+        <label for="message">Cuéntame sobre el proyecto</label>
+        <textarea id="message" name="message" rows="5" placeholder="Evento, marca o idea" minlength="10" required></textarea>
+      </div>
+      <button class="button" type="submit">Enviar mensaje</button>
+      <p class="form-note" id="form-status" role="status" aria-live="polite">Tu mensaje llegará directamente al correo de ARISMUSE.</p>
+    </form>
+  </section>
+</BaseLayout>
+<script>
+  const contactForm = document.querySelector<HTMLFormElement>('#contact-form');
+  const formStatus = document.querySelector<HTMLElement>('#form-status');
+  const submitButton = contactForm?.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+  contactForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    if (!contactForm.reportValidity() || !submitButton) return;
+
+    const formData = new FormData(contactForm);
+    const name = String(formData.get('name') ?? '').trim();
+    formData.set('subject', `Consulta de ${name} — ARISMUSE`);
+    const originalText = submitButton.textContent;
+    submitButton.disabled = true;
+    submitButton.textContent = 'Enviando…';
+    if (formStatus) formStatus.textContent = 'Enviando tu mensaje…';
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message ?? 'No se pudo enviar el mensaje.');
+      }
+
+      contactForm.reset();
+      if (formStatus) formStatus.textContent = 'Mensaje enviado correctamente. Gracias por escribirme.';
+    } catch (error) {
+      if (formStatus) formStatus.textContent = error instanceof Error ? error.message : 'No se pudo enviar el mensaje. Intenta nuevamente.';
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = originalText;
+    }
+  });
+</script>
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: var(--space-3xl);
+    align-items: start;
+    min-height: 78svh;
+    padding-top: 10rem;
+    padding-bottom: var(--section-gap);
+  }
+  .contact-intro {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .contact-intro h1 {
+    max-width: 16ch;
+    text-wrap: balance;
+  }
+  .contact-links {
+    display: grid;
+    gap: var(--space-md);
+    color: var(--color-ink-2);
+  }
+  .contact-links > a {
+    width: fit-content;
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    overflow-wrap: anywhere;
+  }
+  .contact-links div {
+    display: flex;
+    gap: var(--space-lg);
+  }
+  .contact-form {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-xl);
+    border: 1px solid var(--color-rule);
+    background: var(--color-paper-hi);
+  }
+  .field {
+    display: grid;
+    gap: var(--space-xs);
+  }
+  .field label {
+    color: var(--color-ink-2);
+    font-size: var(--text-sm);
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    border: 1px solid var(--color-muted);
+    border-radius: var(--radius-card);
+    padding: 0.8rem 0.9rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    resize: vertical;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .contact-form .button {
+    width: fit-content;
+  }
+  .contact-form .button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .form-note {
+    min-height: 1lh;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+  @media (max-width: 48rem) {
+    .contact {
+      grid-template-columns: 1fr;
+      gap: var(--space-2xl);
+      padding-top: 8rem;
+    }
+    .contact-form {
+      padding: var(--space-lg);
+    }
+  }
+</style>

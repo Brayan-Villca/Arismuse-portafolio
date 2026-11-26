@@ -1,0 +1,139 @@
+<section class="scene-wrap" aria-labelledby="scene-title">
+  <div class="scene-copy container">
+    <h2 id="scene-title">La herramienta también cuenta una historia: cada capa encuentra su lugar.</h2>
+    <p>Del primer encuadre al último corte, las herramientas cambian de forma pero mantienen una misma intención: construir imágenes que puedan quedarse.</p>
+  </div>
+  <div class="scene-track">
+    <div class="scene-sticky">
+      <canvas id="tool-canvas" aria-label="Escena 3D con herramientas de diseño" role="img"></canvas>
+      <p class="scene-status" id="scene-status">Preparando herramientas</p>
+      <div class="scene-label" aria-live="polite"><div><span id="tool-name">Photoshop</span><span id="tool-role">Imagen y composición</span></div><span class="scene-index">ARISMUSE / creación visual</span></div>
+    </div>
+  </div>
+</section>
+<script>
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+  const canvas = document.querySelector('#tool-canvas');
+  const name = document.querySelector('#tool-name');
+  const role = document.querySelector('#tool-role');
+  const status = document.querySelector('#scene-status');
+  if (canvas instanceof HTMLCanvasElement && name && role) {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    camera.position.set(0, 0, 7.5);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x222222, 2.8));
+    const key = new THREE.DirectionalLight(0xffffff, 4);
+    key.position.set(3, 5, 5);
+    scene.add(key);
+    const fill = new THREE.PointLight(0x8aa7ff, 22, 14);
+    fill.position.set(-4, 1, 3);
+    scene.add(fill);
+    const group = new THREE.Group();
+    scene.add(group);
+    const loader = new GLTFLoader();
+    const models = [
+      { file: 'logo-photoshop.glb', label: 'Photoshop', role: 'Imagen y composición', entry: 0, scale: 1 },
+      { file: 'logo-illustrator.glb', label: 'Illustrator', role: 'Identidad y forma', entry: 0, scale: 1 },
+      { file: 'logo-aftereffects.glb', label: 'After Effects', role: 'Movimiento y ritmo', scale: 1 },
+      { file: 'logo-filmora.glb', label: 'Filmora', role: 'Edición y montaje', scale: 1 },
+      { file: 'logo-capcut.glb', label: 'CapCut', role: 'Corte y energía', scale: 1 },
+      { file: 'logo-coreldraw.glb', label: 'CorelDRAW', role: 'Detalle y precisión', scale: 1 },
+      { file: 'blender.glb', label: 'Blender', role: 'Modelado y volumen', scale: 1 },
+    ];
+    const objects: Array<{ userData: { baseScale: number; entry: number; baseY: number; phase: number; targetScale?: any }; scale: { lerp: (target: any, alpha: number) => void }; position: { y: number }; rotation: { y: number; x: number } }> = [];
+    let loadedCount = 0;
+    models.forEach((item, index) => {
+      loader.load(`/objects3D/${item.file}`, (gltf) => {
+        const source = gltf.scene;
+        const bounds = new THREE.Box3().setFromObject(source);
+        const center = bounds.getCenter(new THREE.Vector3());
+        const size = bounds.getSize(new THREE.Vector3());
+        const largestSide = Math.max(size.x, size.y, size.z) || 1;
+        source.position.sub(center);
+        source.scale.setScalar((2.15 / largestSide) * item.scale);
+        const object = new THREE.Group();
+        object.add(source);
+        object.position.set((index - (models.length - 1) / 2) * 2.65, index % 2 === 0 ? .2 : -.2, index % 2 === 0 ? .18 : -.18);
+        object.rotation.y = index * .5;
+        object.userData = { label: item.label, role: item.role, entry: item.entry ?? 0, baseScale: 1, baseX: object.position.x, baseY: object.position.y, phase: index * .7, index };
+        group.add(object);
+        objects.push(object);
+        loadedCount += 1;
+        if (status && loadedCount === models.length) {
+          status.textContent = 'Herramientas de creación';
+          status.classList.add('is-ready');
+        }
+      });
+    });
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / rect.height;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const clock = new THREE.Clock();
+    let scrollProgress = 0;
+    const onScroll = () => {
+      const section = canvas.closest('.scene-wrap');
+      if (!section) return;
+      const bounds = section.getBoundingClientRect();
+      scrollProgress = THREE.MathUtils.clamp((window.innerHeight * .55 - bounds.top) / Math.max(bounds.height - window.innerHeight, 1), 0, 1);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    const animate = () => {
+      const delta = clock.getDelta();
+      const time = clock.elapsedTime;
+      const scrollLag = 1 - Math.exp(-delta / 1);
+      group.position.x = THREE.MathUtils.lerp(group.position.x, (.5 - scrollProgress) * (models.length - 1) * 2.65, scrollLag);
+      group.rotation.y = THREE.MathUtils.lerp(group.rotation.y, (scrollProgress - .5) * .3, .06);
+      objects.forEach((object) => {
+        const focus = .9 * object.userData.baseScale;
+        const entry = object.userData.entry;
+        const entrance = entry ? THREE.MathUtils.clamp((scrollProgress - entry) / .18, 0, 1) : 1;
+        const easedEntrance = entrance * entrance * (3 - 2 * entrance);
+        const targetScale = object.userData.targetScale ??= new THREE.Vector3();
+        targetScale.set(focus * easedEntrance, focus * easedEntrance, focus * easedEntrance);
+        object.scale.lerp(targetScale, .08);
+        if (!reduce.matches) {
+          object.position.y = object.userData.baseY + Math.sin(time * .8 + object.userData.phase) * .08;
+          object.rotation.y += .006;
+          object.rotation.x = Math.sin(time * .45 + object.userData.phase) * .04;
+        }
+      });
+      const active = Math.min(models.length - 1, Math.round(scrollProgress * (models.length - 1)));
+      name.textContent = models[active].label;
+      role.textContent = models[active].role;
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    };
+    animate();
+  }
+</script>
+<style>
+  .scene-wrap { background: var(--color-paper-2); }
+  .scene-copy { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-columns); align-items: center; padding-block: var(--section-gap) var(--space-2xl); text-align: center; }
+  .scene-copy h2 { max-width: 20ch; margin-inline: auto; }
+  .scene-copy p { max-width: 42ch; margin-inline: auto; color: var(--color-ink-2); }
+  .scene-track { height: 190vh; }
+  .scene-sticky { position: sticky; top: 0; height: 100svh; min-height: 38rem; }
+  #tool-canvas { width: 100%; height: 100%; display: block; }
+  .scene-label { position: absolute; right: var(--gutter); bottom: 2rem; left: var(--gutter); display: flex; justify-content: space-between; color: var(--color-muted); font-size: var(--text-sm); }
+  .scene-label div { display: grid; gap: .2rem; }
+  .scene-label div span:first-child { color: var(--color-ink); font-size: var(--text-lg); }
+  .scene-label div span:last-child { color: var(--color-muted); font-size: var(--text-sm); }
+  .scene-status { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--color-muted); font-size: var(--text-sm); transition: opacity var(--dur-short) var(--ease-out); }
+  .scene-status.is-ready { opacity: 0; }
+  @media (max-width: 48rem) { .scene-copy { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); } .scene-track { height: 155vh; } .scene-sticky { min-height: 30rem; } .scene-label { display: grid; gap: .5rem; } }
+  @media (prefers-reduced-motion: reduce) { .scene-track { height: auto; } .scene-sticky { position: relative; } }
+</style>

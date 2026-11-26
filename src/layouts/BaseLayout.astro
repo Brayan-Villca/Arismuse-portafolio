@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+const {
+  title = 'ARISMUSE — Diseño, fotografía y edición',
+  description = 'ARISMUSE crea imágenes, videos y experiencias visuales para marcas y eventos.',
+} = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <script>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <SiteHeader />
+    <main id="contenido">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      const revealTargets = document.querySelectorAll<HTMLElement>('main h1, main h2, main h3, main p, main figure, main .button, main .project-progress, footer .footer-brand, footer .footer-cta, footer .footer-links, footer .footer-bottom');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      revealTargets.forEach((element, index) => {
+        element.classList.add('scroll-reveal');
+        element.style.setProperty('--reveal-delay', `${Math.min(index % 4, 3) * 70}ms`);
+      });
+      if (reduceMotion || !('IntersectionObserver' in window)) {
+        revealTargets.forEach((element) => element.classList.add('is-visible'));
+      } else {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: .12, rootMargin: '0px 0px -8% 0px' });
+        revealTargets.forEach((element) => revealObserver.observe(element));
+      }
+    </script>
+  </body>
+</html>
+<style>
+  html, body { overflow-x: clip; }
+</style>

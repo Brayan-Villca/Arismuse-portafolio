@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ToolScene from '../components/ToolScene.astro';
+import VideoMoment from '../components/VideoMoment.astro';
+---
+<BaseLayout>
+  <section class="hero">
+    <div class="hero-bg">
+      <video autoplay muted loop playsinline preload="metadata" poster="/imgs/paisaje.webp" aria-label="Video abstracto de ARISMUSE">
+        <source src="/videos/transicion2.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <div class="hero-inner container">
+      <div class="hero-copy">
+        <h1>Imágenes que encuentran su propia voz.</h1>
+        <p class="lead">Branding, fotografía y edición para marcas, eventos e ideas en movimiento.</p>
+        <div class="hero-actions">
+          <a class="button" href="#artista">Conocer a la artista</a>
+          <a class="button button--ghost" href="/contacto">Hablemos</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="artist-section section" id="artista">
+    <div class="artist-panel container">
+      <figure class="artist-portrait crop">
+        <img src="/imgs/arismuse.png" alt="Allison sosteniendo una cámara" loading="lazy" />
+      </figure>
+      <div class="artist-copy">
+        <h2>La artista detrás de estas imágenes.</h2>
+        <p>Allison observa primero: encuentra el gesto, la textura, la luz y el instante que hacen que una idea se sienta propia.</p>
+        <p>Desde el branding hasta la fotografía y el video, ARISMUSE convierte cada proyecto en una pieza con ritmo, carácter y memoria. El resultado no busca llenar un espacio: busca dejar una sensación después de mirarlo.</p>
+        <div class="artist-services">
+          <span>Identidad visual</span>
+          <span>Dirección y foto</span>
+          <span>Edición y movimiento</span>
+        </div>
+        <a class="button" href="/proyectos">Ver mis proyectos</a>
+      </div>
+    </div>
+  </section>
+
+  <VideoMoment />
+
+  <ToolScene />
+</BaseLayout>
+<style>
+  .hero { position: relative; min-height: 100svh; display: grid; align-items: center; overflow: clip; isolation: isolate; padding-block: 7rem var(--space-2xl); }
+  .hero-bg, .hero-bg::after { position: absolute; inset: 0; }
+  .hero-bg { z-index: -2; background: var(--color-paper-2); }
+  .hero-bg::after { content: ''; z-index: 1; background: linear-gradient(90deg, color-mix(in oklab, var(--color-paper) 94%, transparent), color-mix(in oklab, var(--color-paper) 50%, transparent)); }
+  .hero-bg video { width: 100%; height: 100%; object-fit: cover; opacity: .55; filter: saturate(.7) contrast(1.15); }
+  .hero-inner { display: grid; align-items: center; }
+  .hero-copy { display: grid; align-content: center; justify-self: center; width: min(100%, 40rem); gap: var(--space-lg); text-align: center; }
+  .hero-copy h1 { max-width: 12ch; margin-inline: auto; }
+  .hero-copy .lead { max-width: 38ch; margin-inline: auto; }
+  .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-sm); margin-top: var(--space-sm); }
+  figcaption { display: flex; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-sm); color: var(--color-muted); font-size: var(--text-sm); }
+  .artist-section { background: var(--color-paper-2); }
+  .artist-panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-3xl); align-items: center; }
+  .artist-portrait { display: grid; min-height: 34rem; margin: 0; place-items: end center; }
+  .artist-portrait img { width: min(100%, 28rem); max-height: 42rem; object-fit: contain; object-position: bottom; }
+  .artist-copy { display: grid; justify-items: center; max-width: none; gap: var(--space-lg); text-align: center; }
+  .artist-copy h2 { max-width: 22ch; }
+  .artist-copy p { max-width: 54ch; color: var(--color-ink-2); }
+  .artist-services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: var(--space-sm); margin-top: var(--space-sm); border-top: 1px solid var(--color-rule); padding-top: var(--space-md); color: var(--color-muted); font-size: var(--text-sm); }
+  .artist-copy .button { width: fit-content; margin-top: var(--space-sm); }
+  @media (max-width: 40rem) { .hero { min-height: auto; padding-block: 7rem var(--section-gap-s); } .hero-copy { justify-self: stretch; } .artist-panel { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); } .artist-portrait { min-height: 28rem; } }
+</style>

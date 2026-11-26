@@ -1,0 +1,186 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const projects = [
+  {
+    id: 'alidis',
+    title: 'Producciones Alidis',
+    description: 'Identidad visual para una productora que trabaja desde la imagen y el evento.',
+    type: 'image',
+    source: '/imgs/arismuse-su-otra-empresa.webp',
+    alt: 'Logotipo de Producciones Alidis',
+  },
+  {
+    id: 'doppel',
+    title: 'Doppel Powder',
+    description: 'Branding y narrativa visual para un producto que duplica la materia.',
+    type: 'image',
+    source: '/imgs/dopel_powder_corregido.webp',
+    alt: 'Pieza gráfica de Doppel Powder',
+  },
+  {
+    id: 'lamrade',
+    title: 'Lamrade',
+    description: 'Cartel editorial para un encuentro de diseño contemporáneo en un museo.',
+    type: 'image',
+    source: '/imgs/banner-evento-museo.webp',
+    alt: 'Cartel de Lamrade, encuentro de diseño contemporáneo',
+  },
+  {
+    id: 'chiquiwafle',
+    title: 'Chiquiwafle',
+    description: 'Una identidad dulce llevada al movimiento y a la pieza promocional.',
+    type: 'video',
+    source: '/videos/chiquiwaffle.webm',
+    poster: '/imgs/Chiquiwafle-Marca.jpg',
+    alt: 'Video de identidad de Chiquiwafle',
+  },
+  {
+    id: 'bosque',
+    title: 'Respirar el bosque',
+    description: 'Una pieza audiovisual de paisaje, pausa y atmósfera.',
+    type: 'video',
+    source: '/videos/repiro-bosque-roomscape.webm',
+    poster: '/imgs/paisaje.webp',
+    alt: 'Video de paisaje y naturaleza',
+  },
+  {
+    id: 'cuartel',
+    title: 'Licenciamiento del cuartel',
+    description: 'Diseño de una pieza conmemorativa para una historia institucional.',
+    type: 'image',
+    source: '/imgs/licenciamiento-cuartel.webp',
+    alt: 'Pieza gráfica de licenciamiento del cuartel',
+  },
+  {
+    id: 'promocion',
+    title: 'Noche de promoción',
+    description: 'Fotografía de una celebración construida con luz, color y detalle.',
+    type: 'image',
+    source: '/imgs/evento-bachillerato-promocion.webp',
+    alt: 'Decoración de una fiesta de promoción',
+  },
+  {
+    id: 'flora',
+    title: 'Flora',
+    description: 'Fotografía de naturaleza para mirar de cerca la textura y la luz.',
+    type: 'image',
+    source: '/imgs/fotografia-flora.webp',
+    alt: 'Flor rosada entre hojas verdes',
+  },
+  {
+    id: 'paisaje',
+    title: 'Paisaje',
+    description: 'Una mirada vertical a la arquitectura, el cielo y la memoria del lugar.',
+    type: 'image',
+    source: '/imgs/paisaje.webp',
+    alt: 'Arquitectura blanca contra un cielo azul',
+  },
+  {
+    id: 'artista',
+    title: 'La artista detrás del arte',
+    description: 'Allison observa, encuadra y convierte cada idea en una imagen con pulso propio.',
+    type: 'image',
+    source: '/imgs/arismuse.png',
+    alt: 'Allison sosteniendo una cámara',
+  },
+];
+---
+<BaseLayout title="Proyectos — ARISMUSE">
+  <section class="projects-intro container">
+    <h1>Archivo visual para mirar dos veces.</h1>
+    <p class="projects-lede">Branding, fotografía, piezas editoriales y movimiento.</p>
+    <div class="projects-scope" aria-label="Áreas de trabajo"><span>Branding</span><span>Dirección visual</span><span>Fotografía</span><span>Edición</span></div>
+    <p class="projects-statement">Cada proyecto encuentra su lenguaje en la mezcla de imagen, ritmo y materia.</p>
+  </section>
+  <section class="project-showcase" aria-label="Portafolio de proyectos">
+    <div class="project-scroll">
+      <div class="project-sticky container">
+        <div class="project-panels">
+          {projects.map((project, index) => (
+            <article class:list={["project-panel", index === 0 && "is-active", project.id === 'artista' && 'project-panel--artist']} data-project-index={index}>
+              <button class="project-toggle" type="button" aria-expanded={index === 0 ? 'true' : 'false'} aria-controls={`project-detail-${project.id}`}>
+                <span class="project-title">{project.title}</span>
+                <span class="project-open" aria-hidden="true">↗</span>
+              </button>
+              <div class="project-detail" id={`project-detail-${project.id}`} aria-hidden={index === 0 ? 'false' : 'true'}>
+                <div class="project-media">
+                  {project.type === 'video' ? <video muted loop playsinline preload="metadata" poster={project.poster} aria-label={project.alt}><source src={project.source} type="video/webm" /></video> : <img src={project.source} alt={project.alt} loading={index === 0 ? 'eager' : 'lazy'} />}
+                </div>
+                <div class="project-info"><p>{project.description}</p><a href="/contacto">Hablemos de este proyecto <span aria-hidden="true">↗</span></a></div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <div class="project-progress" aria-live="polite"><span class="progress-line"><span class="progress-value"></span></span></div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  const showcase = document.querySelector('.project-showcase');
+  const panels = [...document.querySelectorAll<HTMLElement>('.project-panel')];
+  const progressValue = document.querySelector('.progress-value');
+  let activeIndex = 0;
+  const setActive = (index: number) => {
+    if (index === activeIndex && panels[index]?.classList.contains('is-active')) return;
+    activeIndex = index;
+    panels.forEach((panel, panelIndex) => {
+      const active = panelIndex === activeIndex;
+      panel.classList.toggle('is-active', active);
+      panel.querySelector('.project-toggle')?.setAttribute('aria-expanded', String(active));
+      panel.querySelector('.project-detail')?.setAttribute('aria-hidden', String(!active));
+      const video = panel.querySelector('video');
+      if (video instanceof HTMLVideoElement) {
+        if (active) video.play().catch(() => undefined);
+        else video.pause();
+      }
+    });
+    if (progressValue instanceof HTMLElement) progressValue.style.transform = `scaleX(${(activeIndex + 1) / panels.length})`;
+  };
+  const updateFromScroll = () => {
+    if (!(showcase instanceof HTMLElement)) return;
+    const bounds = showcase.getBoundingClientRect();
+    const travel = Math.max(bounds.height - window.innerHeight, 1);
+    const progress = Math.max(0, Math.min(1, -bounds.top / travel));
+    setActive(Math.min(panels.length - 1, Math.floor(progress * panels.length)));
+  };
+  panels.forEach((panel, index) => panel.querySelector('.project-toggle')?.addEventListener('click', () => setActive(index)));
+  window.addEventListener('scroll', updateFromScroll, { passive: true });
+  window.addEventListener('resize', updateFromScroll, { passive: true });
+  updateFromScroll();
+</script>
+<style>
+  .projects-intro { padding-top: 10rem; padding-bottom: var(--section-gap-s); }
+  .projects-intro { text-align: center; }
+  .projects-intro h1 { max-width: 16ch; margin-inline: auto; }
+  .projects-lede { max-width: 34ch; margin: var(--space-lg) auto 0; color: var(--color-ink-2); font-size: var(--text-lead); }
+  .projects-scope { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); margin-top: var(--space-3xl); border-top: 1px solid var(--color-rule); padding-top: var(--space-md); color: var(--color-muted); font-size: var(--text-sm); }
+  .projects-statement { max-width: 44ch; margin: var(--space-2xl) auto 0; color: var(--color-ink-2); font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.25; }
+  .project-scroll { height: 620vh; background: var(--color-paper-2); }
+  .project-sticky { position: sticky; top: 0; display: flex; height: 100svh; min-height: 38rem; flex-direction: column; justify-content: center; padding-block: var(--space-2xl); }
+  .project-panels { display: flex; height: min(68svh, 44rem); min-height: 30rem; gap: var(--space-2xs); }
+  .project-panel { display: flex; min-width: 0; flex: 1 1 0; flex-direction: column; overflow: hidden; border: 1px solid var(--color-rule); background: var(--color-paper); transition: flex-grow var(--dur-long) var(--ease-out), background-color var(--dur-short) ease, color var(--dur-short) ease; }
+  .project-panel.is-active { flex-grow: 6; background: var(--color-paper-hi); }
+  .project-toggle { position: relative; display: flex; width: 100%; flex-shrink: 0; align-items: center; justify-content: space-between; gap: var(--space-xs); padding: var(--space-md); border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; text-align: left; }
+  .project-title { overflow: hidden; font-family: var(--font-display); font-size: var(--text-lg); letter-spacing: -.01em; text-overflow: ellipsis; white-space: nowrap; }
+  .project-panel:not(.is-active) .project-title { position: absolute; top: 50%; left: 50%; writing-mode: vertical-rl; transform: translate(-50%, -50%) rotate(180deg); max-height: 14rem; overflow: visible; }
+  .project-panel:not(.is-active) .project-toggle { height: 100%; flex: 1 1 auto; }
+  .project-panel:not(.is-active) .project-open { position: absolute; top: var(--space-md); right: var(--space-md); }
+  .project-detail { display: none; min-height: 0; flex: 1; flex-direction: column; padding: 0 var(--space-md) var(--space-md); opacity: 0; }
+  .is-active .project-detail { display: grid; animation: detail-in var(--dur-long) var(--ease-out) both; }
+  .project-media { min-height: 0; flex: 1 1 auto; overflow: hidden; background: var(--color-paper-3); }
+  .project-media img, .project-media video { width: 100%; height: 100%; object-fit: cover; }
+  .project-panel--artist .project-media { background: var(--color-paper-3); }
+  .project-panel--artist .project-media img { object-fit: contain; object-position: center bottom; }
+  .project-info { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-lg); padding-top: var(--space-md); }
+  .project-info p { max-width: 38ch; color: var(--color-ink-2); font-size: var(--text-sm); line-height: 1.4; }
+  .project-info a { display: inline-block; flex-shrink: 0; color: var(--color-ink); font-size: var(--text-sm); text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; }
+  .project-info a span { margin-left: .3rem; }
+  .project-progress { display: flex; width: min(24rem, 100%); align-items: center; margin-top: var(--space-lg); }
+  .progress-line { position: relative; display: block; flex: 1; height: var(--rule-hair); background: var(--color-rule); }
+  .progress-value { position: absolute; inset: 0 auto 0 0; display: block; width: 100%; background: var(--color-ink); transform: scaleX(.1); transform-origin: left; transition: transform var(--dur-short) var(--ease-out); }
+  @keyframes detail-in { from { opacity: 0; transform: translateY(.75rem); } to { opacity: 1; transform: none; } }
+  @media (max-width: 48rem) { .projects-intro { padding-top: 8rem; } .projects-scope { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--space-2xl); row-gap: var(--space-sm); } .project-scroll { height: 520vh; } .project-sticky { min-height: 32rem; padding-block: var(--space-xl); } .project-panels { height: 60svh; min-height: 25rem; } .project-toggle { align-items: flex-start; flex-direction: column; padding: var(--space-sm); } .project-panel:not(.is-active) .project-title { max-height: 9rem; } .project-detail { padding: 0 var(--space-sm) var(--space-sm); } .project-info { display: grid; align-items: start; gap: var(--space-sm); } }
+  @media (prefers-reduced-motion: reduce) { .project-panel, .progress-value { transition: none; } .is-active .project-detail { animation: none; } }
+</style>

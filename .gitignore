@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.agents/
+.aws/
+.codex/
+.hallmark/
+DOCUMENTACION.md
+.DS_Store
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
